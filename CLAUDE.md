@@ -1,5 +1,16 @@
 # Lists Sharing App - Implementation Notes
 
+## IMPORTANT: Documentation Maintenance
+**This document (CLAUDE.md) must be kept up-to-date with all codebase changes.** When making any modifications to the codebase:
+- Update relevant sections to reflect new implementations
+- Document new design decisions and architectural changes
+- Update API endpoint documentation when adding/modifying endpoints
+- Mark completed items in the Next Steps section
+- Add new tasks as they are identified
+- Keep the implementation status current
+
+This ensures future agents have accurate information about the codebase state.
+
 ## Overview
 This document captures all design decisions and implementation details for the lists sharing application.
 
@@ -98,8 +109,8 @@ The permission system has distinct and separate behaviors for lists and entries:
 - `auth.py`: OAuth login, API key management
 - `users.py`: User profile management
 - `groups.py`: Group CRUD and member management
-- `lists.py`: List CRUD, permissions, tags (TODO)
-- `entries.py`: Entry CRUD, permissions (TODO)
+- `lists.py`: List CRUD, permissions, tags ✅
+- `entries.py`: Entry CRUD, permissions ✅
 
 ## Database Migrations
 - Alembic configured for migrations
@@ -121,13 +132,75 @@ The permission system has distinct and separate behaviors for lists and entries:
 5. CORS configured for specific origins
 6. Soft deletes prevent accidental data loss
 
+## Implemented API Endpoints
+
+### Entry Endpoints (`/api/entries`)
+- **POST /** - Create a new entry
+- **GET /** - List accessible entries (with search, pagination)
+- **GET /{entry_id}** - Get entry details
+- **PUT /{entry_id}** - Update entry (requires collaborate permission)
+- **DELETE /{entry_id}** - Delete entry (creator only)
+- **POST /{entry_id}/clone** - Deep clone an entry
+- **POST /{entry_id}/permissions** - Grant permissions (creator only)
+- **DELETE /{entry_id}/permissions** - Revoke permissions (creator only)
+
+### List Endpoints (`/api/lists`)
+#### Core CRUD Operations
+- **POST /** - Create a new list
+- **GET /** - List accessible lists (with search, tag filtering, pagination)
+- **GET /{list_id}** - Get list details
+- **PUT /{list_id}** - Update list metadata (owner only)
+- **DELETE /{list_id}** - Delete list (owner only)
+
+#### Tag Management
+- **POST /{list_id}/tags** - Add tag to list (owner only)
+- **DELETE /{list_id}/tags** - Remove tag from list (owner only)
+
+#### List-Entry Relationships
+- **GET /{list_id}/entries** - List all entries in a list
+- **POST /{list_id}/entries** - Add existing entry to list
+- **POST /{list_id}/entries/new** - Create new entry and add to list
+- **POST /{list_id}/entries/clone** - Clone an entry and add to list
+- **DELETE /{list_id}/entries/{entry_id}** - Remove entry from list
+
+#### Permission Management
+- **GET /{list_id}/permissions** - Get list permissions (owner only)
+- **POST /{list_id}/permissions** - Grant list permissions (owner only)
+- **DELETE /{list_id}/permissions** - Revoke list permissions (owner only)
+- **PUT /{list_id}/transfer-ownership** - Transfer list ownership (owner only)
+
+### Group Endpoints (`/api/groups`)
+- **POST /** - Create a new group
+- **GET /** - List user's groups
+- **GET /{group_id}** - Get group details
+- **PUT /{group_id}** - Update group
+- **DELETE /{group_id}** - Delete group (owner only)
+- **POST /{group_id}/members** - Add member
+- **DELETE /{group_id}/members/{user_id}** - Remove member
+- **PUT /{group_id}/transfer-ownership** - Transfer ownership
+
+### User Endpoints (`/api/users`)
+- **GET /me** - Get current user profile
+- **PUT /me** - Update current user profile
+- **GET /search** - Search users by username
+- **POST /link-oauth** - Link additional OAuth provider
+
+### Authentication Endpoints (`/api/auth`)
+- **POST /oauth/callback** - OAuth login callback
+- **POST /logout** - Logout current session
+- **POST /api-keys** - Create API key
+- **GET /api-keys** - List API keys
+- **DELETE /api-keys/{key_id}** - Revoke API key
+
 ## Next Steps
-1. Complete list API endpoints
-2. Complete entry API endpoints
+1. ~~Complete list API endpoints~~ ✅
+2. ~~Complete entry API endpoints~~ ✅
 3. Implement comprehensive test suite
 4. Add database indexes for performance
 5. Create API documentation (OpenAPI/Swagger)
 6. Add logging and monitoring
+7. Add request rate limiting
+8. Implement activity feed/audit log
 
 ## Environment Variables
 See `.env.example` for required configuration:
@@ -148,3 +221,6 @@ uv run alembic upgrade head
 # Start the development server
 uv run flask --app app.main:create_app run --debug
 ```
+
+---
+**Remember**: Keep this CLAUDE.md file updated with any changes you make to the codebase!
